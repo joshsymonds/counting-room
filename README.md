@@ -1,6 +1,14 @@
 # Counting Room
 
-Counting Room explores how arithmetic and geometry constrain counting problems. Start with [Three marks and a ruler](research/ruler/index.html), an interactive example you can open offline in a browser.
+How much does it cost to check that two things are equal? In one of the proofs in this repository, the answer depends on **how far apart they are**.
+
+I'm [Josh Symonds](https://joshsymonds.com), a platform architect and product builder. I usually spend my time making large systems do more with less. Counting Room is where I get to ask the more ambitious question of what it would cost even if we designed the system perfectly.
+
+I built Counting Room using [Orrery](https://github.com/joshsymonds/orrery) to manage agentic workflows. I put AI agents to work tracing arguments through thousands of Lean files, testing small cases in Python, and turning promising observations into proofs. Each investigation spells out what Lean checks and which arguments still need review.
+
+Start with [Three marks and a ruler](research/ruler/index.html). Download the HTML file and open it offline. Try putting 0, 1 and 9 on an eight-hour clock, then switch to nine hours.
+
+If you're here for the tensor geometry, jump to [the 3×3 grid argument](research/crossing/Grid.md). The key move is to give each wire endpoint its own position, even when several wires meet in the same cell.
 
 ## Research
 
