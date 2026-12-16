@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+project="$PWD"
+cd ../../.reference/alpoge/Arithmetic/project-11
+# Use the HTTPS remotes recorded in the manifest even with global URL rewrites.
+export GIT_CONFIG_GLOBAL=/dev/null
+lake build Statements.AbcInequalityRationals P.M00506 P.M82827 P.M32970 P.M64137 P.M36453
+lake env lean "$project/Ruler.lean"

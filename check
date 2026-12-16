@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Run in the Nix development shell after ./fetch.
+set -euo pipefail
+cd "$(dirname "$0")"
+for project in ruler sat crossing; do
+  echo "Checking $project"
+  "./research/$project/check"
+done

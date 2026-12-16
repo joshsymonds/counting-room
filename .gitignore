@@ -1,0 +1,12 @@
+# Downloaded releases and their local dependencies
+/.reference/alpoge/Arithmetic/
+/.reference/alpoge/archives/*.tar.gz
+/.reference/alpoge/archives/*.part
+/.reference/alpoge/.unpack.*/
+
+# Build and interpreter output
+.lake/
+__pycache__/
+*.py[cod]
+/result
+/.direnv/

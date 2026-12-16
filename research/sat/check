@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Run in the Nix shell after ./fetch. Reuse the pinned Mathlib cache.
+set -euo pipefail
+cd "$(dirname "$0")"
+project="$PWD"
+python3 -B -m unittest discover
+lean Clause.lean
+lean Certificates.lean
+lean Triples.lean
+cd ../../.reference/alpoge/Arithmetic/project-11
+GIT_CONFIG_GLOBAL=/dev/null lake env lean "$project/Kneser.lean"

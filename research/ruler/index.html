@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Counting Room · Three marks and a ruler</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:32px 22px 72px;max-width:805px;background:#faf7ef;color:#1b3035;font:19px/1.55 Georgia,serif}
+header,small,.tag,label,button,output,footer{font:600 14px/1.4 system-ui,sans-serif}
+header{border-bottom:1px solid #b7c3bc;display:flex;justify-content:space-between;padding-bottom:12px;gap:12px}
+a{color:#00655e;text-underline-offset:3px}h1,h2{font-weight:400;line-height:1.08;letter-spacing:-.03em}
+h1{font-size:clamp(44px,8vw,74px);margin:44px 0 20px}h2{font-size:clamp(29px,5vw,42px);margin:9px 0 14px}
+.tag{color:#a04421;letter-spacing:.1em;margin-top:45px;text-transform:uppercase}
+figure{margin:22px 0;background:#fffefb;border:1px solid #c6d0cb;border-radius:14px;padding:clamp(13px,3vw,25px)}
+#filters{display:flex;flex-wrap:wrap;gap:7px}button{padding:9px 13px;background:transparent;border:1px solid #adbfbb;border-radius:7px;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#005c55;color:white;border-color:#005c55}button:hover{border-color:#00655e}
+svg{display:block;width:100%;margin:auto}svg text{font:600 21px system-ui,sans-serif;fill:#203639;text-anchor:middle}
+figcaption{margin-top:14px}strong{color:#005c55}.tiny{font-size:16px;color:#495f62}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center}
+input{width:100%;accent-color:#00655e}output{display:block;color:#005c55;font-size:18px;margin-top:10px}
+footer{margin-top:35px;padding-top:16px;border-top:1px solid #adbfbb}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.grid svg{max-width:240px}body{font-size:18px}#marks{min-height:110px}button{padding:8px 11px}}
+</style>
+<header><span>COUNTING ROOM</span><a href="README.md">Source notes ↗</a></header>
+<h1>Three marks and a ruler</h1>
+<p>What could make a mathematician feel he’d finally met the integers? My best reading of Levent Alpöge’s December proofs starts with a question. <strong>How many different ways can the same numbers look alike?</strong></p>
+<div class="tag">01 &nbsp; / &nbsp; The puzzle</div>
+<h2>Draw 0, 1 and 9.</h2>
+<p>The gaps are 1 and 8. Together they make 9. Now look at the same three marks on a clock. On an eight-hour clock, 1 and 9 land on the same tick. On a nine-hour clock, 0 and 9 do.</p>
+<figure>
+<div id="filters" role="group" aria-label="Choose clock size"></div>
+<svg id="marks" viewBox="0 0 540 136" role="img" aria-label="Remainders of 0, 1 and 9"></svg>
+<figcaption aria-live="polite" id="report"></figcaption>
+</figure>
+<p>Try 2, 4, 8, then 16. The first three keep 1 and 9 together because their gap is 2 × 2 × 2. Try 3, 9, then 27 to see the two factors of 3 in the long gap.</p>
+<p>Only two different primes, 2 and 3, account for all three gaps. The <em>abc</em> question asks how big the long gap can get compared with the product of the different primes involved, counting each only once. Here that product is 6. The two short gaps must share no prime.</p>
+<div class="tag">02 &nbsp; / &nbsp; The surprise</div>
+<h2>Matching has a length.</h2>
+<p>Clock arithmetic is old. Here’s the unexpected part of the proof. Imagine putting a card face down at each corner of a square. The rule says that opposite corners must match. The two pairs can choose independently.</p>
+<figure>
+<div class="grid">
+<svg viewBox="0 0 260 260" role="img" aria-label="Opposite corners share a letter. The pairs are independent.">
+<path d="M30 30H230V230H30Z" fill="#f1f3ef" stroke="#a6b4ad" stroke-dasharray="4 4"/>
+<path d="M30 30L230 230" stroke="#00655e" stroke-width="4"/>
+<path d="M30 230L230 30" stroke="#fffefb" stroke-width="10"/>
+<path d="M30 230L230 30" stroke="#b45125" stroke-width="4"/>
+<g fill="#ddf2e9" stroke="#00655e"><circle cx="30" cy="30" r="26"/><circle cx="230" cy="230" r="26"/></g>
+<g fill="#ffebd9" stroke="#b45125"><circle cx="30" cy="230" r="26"/><circle cx="230" cy="30" r="26"/></g>
+<text x="30" y="37">A</text><text x="230" y="237">A</text><text x="30" y="237">B</text><text x="230" y="37">B</text>
+</svg>
+<div>
+<label for="bits">Choices per pair · <span id="choices"></span></label>
+<input type="range" min="1" max="6" value="1" id="bits">
+<label for="length">Diagonal length · <span id="distance"></span></label>
+<input type="range" min="1" max="5" value="2" id="length">
+<output id="cost" aria-live="polite"></output>
+<p class="tiny">The score is for one pair. A and B label choices, which may coincide. The drawing is schematic.</p>
+</div></div>
+<figcaption>Doubling the number of possible cards adds one yes-or-no question. Moving the two corners twice as far apart doubles the score. We use units where two choices at distance one score one.</figcaption>
+</figure>
+<p>The authors give a score to whole tables of possibilities. For a matching pair, the score is exactly distance times the number of bits needed to name a choice, for powers of two. They prove a limit on how cheaply a particular system of rules along the edges can imitate both diagonal matches, even allowing certain errors.</p>
+<div class="tag">03 &nbsp; / &nbsp; Putting them together</div>
+<h2>What did a prime erase?</h2>
+<p>Take a number and multiply it by 8. With fractions you can always divide by 8 and recover the input. On an eight-hour clock every answer is zero. On a nine-hour clock the operation is reversible. Multiply by 8 a second time and you get back to your starting tick, since 64 is one more than 63.</p>
+<p>In the proof, the authors extend this kind of accounting to many linked equations. They measure which distinctions disappear at each prime, how much disappears, and how the total relates to ordinary size. A condition about factors and a condition about addition can then constrain the very same object.</p>
+<p>Here is one precise example. For a row that adds two inputs, compare the overall score with the score seen at each prime. The proof adds up those shortfalls, giving larger primes more weight. Even if you include as many primes as you like, the combined shortfall is at most <strong>one bit</strong> in this model. That limit applies to the scores. You can still lose plenty of information if someone tells you only the sum of two secret numbers.</p>
+<p>And where does this lead? In the <em>abc</em> proof, a sufficiently large violation of the claimed large-number bound would force a contradiction. The authors find a prime that divides neither of two numbers, then show it would have to divide a power of their product. Imagine showing that two odd numbers multiplied together and raised to a positive power must be even.</p>
+<p>That is the part I’d call <em>meeting the integers</em>. You can ask how much of a pattern survives a calculation, then use geometry to bound the answer. The clocks illustrate the question. The serious work is proving the bound.</p>
+<footer>Independent interpretation · <a href="Ruler.lean">Lean examples</a> · <a href="../../.reference/alpoge/Arithmetic/project-11/src/P/M00506.lean">Matching formula</a> · <a href="../../.reference/alpoge/Arithmetic/project-11/src/P/M50779.lean">Prime accounting</a> · <a href="../../.reference/alpoge/Arithmetic/project-11/src/P/M03901.lean">abc contradiction</a></footer>
+<script>
+const byId = id => document.getElementById(id);
+function clock(m){
+  for (const b of byId('filters').children) b.setAttribute('aria-pressed',String(+b.value===m));
+  const values=[0,1,9], residues=values.map(x=>m?x%m:x);
+  const ticks=m||10, x=i=>34+472*i/(ticks-1);
+  let drawing='<path d="M34 88H506" stroke="#718785" stroke-width="2"/>';
+  for(let i=0;i<ticks;i++){
+    const labels=values.filter((_,j)=>residues[j]===i);
+    drawing+='<path d="M'+x(i)+' 82v12" stroke="#718785"/>';
+    if (ticks<=10||labels.length||i===ticks-1) drawing+='<text x="'+x(i)+'" y="120" style="font-size:17px">'+i+'</text>';
+    if(labels.length){
+      const color=labels.length===2?'#b45125':'#00655e';
+      drawing+='<circle cx="'+x(i)+'" cy="88" r="6" fill="'+color+'"/><text x="'+x(i)+'" y="59" style="fill:'+color+'">'+labels.join(' &amp; ')+'</text>';
+    }
+  }
+  byId('marks').innerHTML=drawing;
+  byId('report').textContent=!m?'All three marks are separate. Choose a clock above.':
+    residues[2]===1?'1 and 9 match. Both leave 1 after division by '+m+'.':
+    residues[2]===0?'0 and 9 match. Both leave 0 after division by '+m+'.':
+    'All three marks are separate. This clock can tell them apart.';
+}
+for(const m of [0,2,4,8,16,3,9,27]){
+  const b=document.createElement('button');b.value=m;b.textContent=m||'Number line';
+  b.onclick=()=>clock(m);byId('filters').append(b);
+}
+function ruler(){
+  const bits=+byId('bits').value,d=+byId('length').value;
+  byId('choices').textContent=2**bits;byId('distance').textContent=d;
+  byId('cost').textContent=bits+(bits===1?' bit':' bits')+' × '+d+' = '+(bits*d);
+}
+byId('bits').oninput=byId('length').oninput=ruler;
+clock(8);ruler();
+</script>
+</html>

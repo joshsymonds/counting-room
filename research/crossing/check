@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Run from the Nix development environment after the repository's ./fetch.
+set -euo pipefail
+cd "$(dirname "$0")"
+project="$PWD"
+python3 -B -m unittest discover
+cd ../../.reference/alpoge/Arithmetic/project-11
+export GIT_CONFIG_GLOBAL=/dev/null
+lake build P.M32970 P.M91195 P.M84683 P.M16933
+for name in Provenance Blocks Geometry Grid; do
+  lake env lean "$project/${name}.lean"
+done

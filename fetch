@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Run inside nix develop. Keep the upstream sources out of this Git repository.
+set -euo pipefail
+cd "$(dirname "$0")/.reference/alpoge"
+base=https://math.mit.edu/~drew/alpoge-anon-claude/source
+(
+  cd archives
+  while read -r hash file; do
+    if ! echo "$hash  $file" | sha256sum --check --status; then
+      curl --fail --location --retry 3 "$base/$file" -o "$file.part"
+      echo "$hash  $file.part" | sha256sum --check
+      mv "$file.part" "$file"
+    fi
+  done < tarballs.sha256
+  sha256sum --check tarballs.sha256
+)
+if [[ ! -e Arithmetic ]]; then
+  work=$(mktemp -d .unpack.XXXXXX)
+  for part in archives/Arithmetic_part*of14.tar.gz; do
+    tar -xzf "$part" -C "$work"
+  done
+  mv "$work/Arithmetic" .
+  rmdir "$work"
+fi
+cd Arithmetic/project-11
+export GIT_CONFIG_GLOBAL=/dev/null
+# Fetch just the pinned commits on a fresh checkout.
+mkdir -p .lake/packages
+while read -r name url rev; do
+  dir=.lake/packages/$name
+  if [[ ! -e "$dir" ]]; then
+    git init -q "$dir"
+    git -C "$dir" remote add origin "$url"
+  fi
+  if ! git -C "$dir" rev-parse --verify HEAD >/dev/null 2>&1; then
+    git -C "$dir" fetch --depth=1 origin "$rev"
+    git -C "$dir" checkout -q --detach "$rev"
+  fi
+  [[ $(git -C "$dir" rev-parse HEAD) == "$rev" ]] || { echo "Unexpected revision in $dir" >&2; exit 1; }
+done < <(jq -r '.packages[] | [.name,.url,.rev] | @tsv' lake-manifest.json)
+lake exe cache get
