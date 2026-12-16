@@ -6,3 +6,6 @@ for project in ruler sat crossing tulsyan; do
   echo "Checking $project"
   "./research/$project/check"
 done
+echo "Checking solution covers and finite-field weights"
+python3 -B research/sat/rings/ring_cover.py
+python3 -B research/tensor/weighted.py

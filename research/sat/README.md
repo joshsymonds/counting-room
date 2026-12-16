@@ -1,8 +1,10 @@
 # Can we combine counting with arithmetic to decide SAT?
 
+See also [a ring with an exponential solution cover](rings/README.md). This example separates finding a witness from representing every witness with binary clauses.
+
 A deterministic polynomial-time algorithm for every 3-SAT instance would
 prove P = NP, by [NP-completeness of 3-SAT](https://www.claymath.org/wp-content/uploads/2022/06/pvsnp.pdf).
-The latest [modular experiment](Modular.md) derives a contradiction from
+The [modular experiment](Modular.md) derives a contradiction from
 graph edges without listing maximum color classes. It explains why parity
 succeeds on pairs and fails on triples, and why arithmetic modulo three
 works on triples.
