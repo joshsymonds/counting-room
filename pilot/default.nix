@@ -4,8 +4,13 @@ let
     state = "counting-room/pilot-20261215";
     start = "2026-12-15T22:57:22-08:00";
     cutoff = "2026-12-22T22:57:00-08:00";
-    review = "57 2,6,10,14,18,22 * * *";
+    review = "57 * * * *";
     programs = {
+      inference = {
+        cron = "9,39 * * * *";
+        workers = 4;
+        aim = "Investigate smaller representations, different shapes and cheaper evaluation of existing trained transformers. Start from Counting Room's own tensor geometry discoveries. Test the whole learned function and quantify fidelity. Leave deployment tuning aside.";
+      };
       sat = {
         cron = "0,15,30,45 * * * *";
         workers = 6;

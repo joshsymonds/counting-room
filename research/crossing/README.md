@@ -34,7 +34,7 @@ The local path to geometry runs through [M84683](../../.reference/alpoge/Arithme
 Source throughout is [Claude, A $2^{o(n)}$ Time Algorithm for 3-SAT, §§2.4–2.5](https://hexagonmath.org/pdf/2610.00577), [§4, equations (27)–(32) and Lemma 2](https://hexagonmath.org/pdf/2610.00577#page=16). For three-bit blocks set
 
 $$\phi(p,q)=\sum_{i\le j}p_iq_j+q_1p_2p_3+p_1q_2p_3+p_1p_2q_3,\quad
-\psi_k(p,q)=[p\oplus q=k](-1)^{\phi(p,q)}.$$
+\psi_k(p,q)=[p\oplus q=k]\,(-1)^{\phi(p,q)}.$$
 
 The classical eight squares are the squares of $\sum_{p,q}\psi_k(p,q)a_pb_q$ for the eight choices of $k$. Their sum is $(\sum a_p^2)(\sum b_q^2)$. The needed polarized identity is
 

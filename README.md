@@ -8,18 +8,28 @@ I built Counting Room using [Orrery](https://github.com/joshsymonds/orrery) to m
 
 Start with [Three marks and a ruler](research/ruler/index.html). Download the HTML file and open it offline. Try putting 0, 1 and 9 on an eight-hour clock, then switch to nine hours.
 
-If you're here for tensor geometry, start with [Two cuts of the 3×3 grid](research/tulsyan/README.md). Giving each wire end its own position leads to a proposed lower-bound exponent of **9.657** for the network cost. That clears the conjectured 9 for sufficiently large alphabets. The [Lean proof](research/tulsyan/Theorem.lean) assumes explicit Euclidean price rules. [PR #1](https://github.com/xennygrimmato/math/pull/1) applies it to Vaibhav Tulsyan's grid.
+## Two cuts of the 3×3 grid
 
-## Research
+[Vaibhav Tulsyan's conjecture](https://hexagonmath.org/pdf/2611.00149v1#page=12) asks whether a certain grid costs at least $N^9$ to construct for every alphabet size $N$. Counting Room proves this for **$N \ge 485{,}200{,}000$ over every field**. The range $2\le N<485{,}200{,}000$ remains open here.
 
-Each investigation keeps its notes, Lean proofs, experiments and checks together.
+The idea is to split the grid in two ways. Group all summands by their cheaper cut before moving the ends of the wires. This leaves just one choice between groups to pay for, however many summands there were.
 
-| Directory | Question |
+* [Read the argument and see the placements](research/tulsyan/README.md). The asymptotic lower exponent is $4+4\sqrt{2}\approx 9.657$.
+* [Inspect the Lean proof](research/tulsyan/bridge/README.md). The full check constructs the Euclidean prices using OpenAI’s every-field spectral plane and proves the [rank bounds](research/tulsyan/bridge/RankBounds.lean) on Tulsyan’s original definitions.
+* [Review the limits](research/tulsyan/Audit.md). The matching upper bound is a paper argument for a relaxation. The sharp network exponent is still unknown. [Upstream PR #1](https://github.com/xennygrimmato/math/pull/1) contains a lightweight version.
+
+## Research guide
+
+| Question | What you can check |
 | --- | --- |
-| [Ruler](research/ruler/README.md) | How does an equality test become a distance in Alpöge's arithmetic proofs? |
-| [SAT](research/sat/README.md) | When can modular arithmetic certify that a graph coloring is impossible? |
-| [Crossing](research/crossing/README.md) | How much does it cost to move information across a grid in a counting algorithm? |
-| [Tulsyan](research/tulsyan/README.md) | Can Euclidean prices push the 3×3 grid exponent past nine? |
+| [How does distance certify equality?](research/ruler/README.md) | An interactive example and Lean lemmas from Alpöge’s arithmetic proofs |
+| [How much does a crossing cost?](research/crossing/README.md) | The earlier three-hub approach to the grid |
+| [When can arithmetic rule out a coloring?](research/sat/README.md) | Lean certificates and Python tests for modular contradictions |
+| [Can a cheap witness have an expensive solution set?](research/sat/rings/README.md) | A paper construction with an exponential cover cost and exhaustive checks of local tables |
+| [How much polynomial degree does one extra bit cost?](research/tensor/README.md) | A finite-field argument for a restricted recovery rule and executable checks |
+| [What must a language model remember?](research/inference/continuations/README.md) | A TinyLlama experiment on a finite set of prompts, including a failed transfer to a second sentence pattern |
+
+These are selected, reproducible investigations. The SAT and tensor examples concern specific representations. Neither resolves P versus NP. The inference experiment measures predictive agreement on a limited domain. It gives no general language-model speedup.
 
 The [reference directory](.reference/alpoge/README.md) records where to obtain the upstream proofs. Links into the downloaded Lean sources work locally after setup.
 
@@ -35,20 +45,20 @@ nix develop
 
 The shell pins Lean 4.34.1. The fetch script verifies the archives, extracts the corpus and prepares project 11's Mathlib cache. Allow several gigabytes for the first build. Run an individual check with `./research/ruler/check`, `./research/sat/check`, `./research/crossing/check` or `./research/tulsyan/check`.
 
-The Python experiments also run independently of Lean and the reference download.
+For a quick check, these experiments use only Python’s standard library. The [inference replay](research/inference/continuations/README.md#reproduce-on-linux-x86-64) has its own CPU and model requirements.
 
 ```sh
 python3 -B -m unittest discover -s research/sat
 python3 -B -m unittest discover -s research/crossing
 python3 -B research/crossing/budget.py
 python3 -B research/tulsyan/audit.py
+python3 -B research/sat/rings/ring_cover.py
+python3 -B research/tensor/weighted.py
 ```
 
-### Cached OpenAI bridge checks
+### Verify the full grid result
 
-The bridge is optional and currently lives in a separate worktree. The Nix command uses `research/tulsyan/bridge/check` in the current checkout first. If it is absent, the command can use a single linked Git worktree containing that checker and prints the selected path. A fresh clone needs the bridge sources before these commands will work.
-
-In the checkout containing the bridge, run the usual `./fetch` setup. If the OpenAI reference is missing, run these commands inside `nix develop`.
+The default `./check` verifies the grid proof **given** the price interface. To derive those prices as well, run `./fetch` as above and add the pinned OpenAI Lean sources inside `nix develop`.
 
 ```sh
 git clone --depth=1 --filter=blob:none --sparse \
@@ -57,27 +67,22 @@ git clone --depth=1 --filter=blob:none --sparse \
 git -C .reference/openai/math sparse-checkout set lean
 ```
 
-Run either check from the repository root. Inside `nix develop`, the equivalent commands are `check-bridge adapter` and `check-bridge full`.
+Run from the repository root. The last command also checks Tulsyan’s rank objective against three hash-verified source files.
 
 ```sh
 nix run .#check-bridge -- adapter  # Check the translation assuming a spectral plane
-nix run .#check-bridge -- full     # Also compile the proof that the plane exists
+nix run .#check-bridge -- full     # Includes the spectral plane and network bounds
+git clone --depth=1 --filter=blob:none --sparse \
+  --revision=2eaec2cca5ba6b9456c8713db59f165b78cc72cc \
+  https://github.com/xennygrimmato/math.git ../tulsyan-math
+git -C ../tulsyan-math sparse-checkout set lean/EthFollowup/Barriers
+nix run .#check-bridge -- full ../tulsyan-math/lean
 ```
 
 The first full build can take hours. Both modes reuse upstream Lean modules under `$XDG_CACHE_HOME/counting-room` (default `~/.cache/counting-room`) and recheck local proofs on every run. The cache key includes Lean's version and the OpenAI and Mathlib revisions. Runs using the same directory take turns. For a clean build or locally edited upstream sources, set `BRIDGE_BUILD` to a fresh private directory.
 
-### Research pilot
+### How the research runs
 
-The flake provides `pilot` in the development shell and through `nix run`. It uses the host’s Orrery CLI and the local bindings for the December pilot. Entering the shell or building the flake never schedules a job.
+[Orrery](https://github.com/joshsymonds/orrery) coordinates four research programs. At a checkpoint the directors compare independent attempts, test counterexamples and decide what to try next. The [pilot configuration](pilot/default.nix) records the research questions and worker limits. The [review procedure](pilot/REVIEW.md) explains how to distinguish a paper argument, an experiment and a checked proof.
 
-```sh
-nix run .#pilot -- status
-nix run .#pilot -- usage
-nix run .#pilot -- checkpoint --dry-run
-```
-
-The [Nix configuration](pilot/default.nix) records the adopted schedules, worker limits, aims and cutoff. Every four hours the [reviewer](pilot/REVIEW.md) reads three Git journals and updates individual questions under `next/` in the review worktree. Running `checkpoint` without `--dry-run` submits changed questions as one-shot Orrery crons. It skips canceled directors, outstanding prompts and repeated dispatches in the same review period. The regular turns continue independently.
-
-Use `cancel sat`, `cancel tensor`, `cancel tulsyan`, `cancel review` or `cancel all` after `nix run .#pilot --`. Cancellation removes recorded future prompts for the selected sessions. Running workers and builds continue. Use `usage --all` for local token totals since setup.
-
-Keep runtime IDs outside Git and the Nix store. The private `jobs.json` under `$XDG_STATE_HOME/counting-room/pilot-20261215` (default `~/.local/state/counting-room/pilot-20261215`) maps each of the four names to its Orrery `session`, recurring `job` and Codex `thread`. The review entry also holds absolute paths to the main checkout (`root`) and the review `worktree`. The command records checkpoint receipts alongside those bindings.
+The pilot commands use private session bindings and separate research worktrees. They are unnecessary for reproduction. Building the flake and running the checks never schedule work.
