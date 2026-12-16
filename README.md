@@ -65,3 +65,19 @@ nix run .#check-bridge -- full     # Also compile the proof that the plane exist
 ```
 
 The first full build can take hours. Both modes reuse upstream Lean modules under `$XDG_CACHE_HOME/counting-room` (default `~/.cache/counting-room`) and recheck local proofs on every run. The cache key includes Lean's version and the OpenAI and Mathlib revisions. Runs using the same directory take turns. For a clean build or locally edited upstream sources, set `BRIDGE_BUILD` to a fresh private directory.
+
+### Research pilot
+
+The flake provides `pilot` in the development shell and through `nix run`. It uses the host’s Orrery CLI and the local bindings for the December pilot. Entering the shell or building the flake never schedules a job.
+
+```sh
+nix run .#pilot -- status
+nix run .#pilot -- usage
+nix run .#pilot -- checkpoint --dry-run
+```
+
+The [Nix configuration](pilot/default.nix) records the adopted schedules, worker limits, aims and cutoff. Every four hours the [reviewer](pilot/REVIEW.md) reads three Git journals and updates individual questions under `next/` in the review worktree. Running `checkpoint` without `--dry-run` submits changed questions as one-shot Orrery crons. It skips canceled directors, outstanding prompts and repeated dispatches in the same review period. The regular turns continue independently.
+
+Use `cancel sat`, `cancel tensor`, `cancel tulsyan`, `cancel review` or `cancel all` after `nix run .#pilot --`. Cancellation removes recorded future prompts for the selected sessions. Running workers and builds continue. Use `usage --all` for local token totals since setup.
+
+Keep runtime IDs outside Git and the Nix store. The private `jobs.json` under `$XDG_STATE_HOME/counting-room/pilot-20261215` (default `~/.local/state/counting-room/pilot-20261215`) maps each of the four names to its Orrery `session`, recurring `job` and Codex `thread`. The review entry also holds absolute paths to the main checkout (`root`) and the review `worktree`. The command records checkpoint receipts alongside those bindings.

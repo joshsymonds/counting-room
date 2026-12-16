@@ -28,6 +28,7 @@
           done
         '';
       };
+      pilot = import ./pilot { inherit pkgs; };
       tools = [ lean ] ++ (with pkgs; [ python3 git curl ripgrep jq gnutar gzip ]);
       checkBridge = pkgs.writeShellApplication {
         name = "check-bridge";
@@ -74,9 +75,10 @@
       packages.${system} = {
         default = lean;
         check-bridge = checkBridge;
+        inherit pilot;
       };
       devShells.${system}.default = pkgs.mkShell {
-        packages = tools ++ [ checkBridge ];
+        packages = tools ++ [ checkBridge pilot ];
         # Link new executables (including the Mathlib cache tool) with the NixOS loader.
         LEAN_CC = "${pkgs.stdenv.cc}/bin/cc";
         LEAN_NUM_THREADS = "6";
