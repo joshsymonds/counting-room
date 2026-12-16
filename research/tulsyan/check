@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Run in nix develop after ./fetch.
+set -euo pipefail
+# Optionally supply the lean/ directory of a checkout of xennygrimmato/math.
+if (( $# > 0 )); then
+  upstream=$(cd "$1" && pwd)
+  (cd "$upstream" && GIT_CONFIG_GLOBAL=/dev/null lake build EthFollowup.Barriers.DecorrelatedGrid33)
+fi
+cd "$(dirname "$0")"
+src="$PWD"
+python3 -B audit.py
+cd ../../.reference/alpoge/Arithmetic/project-11
+export GIT_CONFIG_GLOBAL=/dev/null
+build=$(mktemp -d)
+trap 'rm -rf "$build"' EXIT
+export LEAN_PATH="$build:$(lake env printenv LEAN_PATH)"
+cd "$src"
+for name in Prices Model Plane Polygon Theorem; do
+  echo "Checking $name"
+  lean -DwarningAsError=true -o "$build/$name.olean" "$name.lean"
+done
+if (( $# > 0 )); then
+  echo "Checking Grid33TwoCuts against $upstream"
+  LEAN_PATH="$LEAN_PATH:$upstream/.lake/build/lib/lean" \
+    lean -DautoImplicit=false -DwarningAsError=true Grid33TwoCuts.lean
+fi

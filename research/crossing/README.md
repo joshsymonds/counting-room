@@ -5,7 +5,7 @@ Two independent messages must reach opposite corners. The arithmetic constructio
 **Outcome.** The geometry predicts a precise price for limiting the number of pieces. It also gives evidence against a more ambitious shortcut, allowing arbitrary correlations between rectangles. I found a reduction in the number of profiles the algorithm enumerates, with no improvement to its asymptotic SAT time bound. Nothing here decides P versus NP.
 
 * [Width versus number of pieces](Frontier.md) derives the optimal leading cost for every fixed cap. Two pieces need $(2+\sqrt2)\lambda+o(\lambda)$ combined bits at optimum. Three need $3.2\lambda+o(\lambda)$. It also gives a finite weighted rank inequality.
-* [Whole grids](Grid.md) derives a lower bound even if all rectangles are processed jointly. For three rows and three columns it gives an asymptotic exponent of at least $6\sqrt2\approx8.485$ for the sum of exponentiated costs, toward a conjecture of 9.
+* [Whole grids](Grid.md) derives a lower bound even if all rectangles are processed jointly. For three rows and three columns it gives an asymptotic exponent of at least $6\sqrt2\approx8.485$ for the sum of exponentiated costs, toward a conjecture of 9. The [two-cut follow-up](../tulsyan/README.md) raises that exponent to $4+4\sqrt2\approx9.657$.
 * [The actual recurrence](Recurrence.md) counts the profile choices, construction, coefficient lengths, grouping search, query simulation and outer counting reductions. It gives a schedule using only two choices per rectangle at the top.
 
 The proofs in these notes are my deductions, subject to review. They use published or posted results as specified below. The Lean files check only the portions listed at the end.

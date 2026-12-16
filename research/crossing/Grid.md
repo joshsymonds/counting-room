@@ -1,6 +1,8 @@
 # What if one decomposition handles the whole grid?
 
-Here is the strongest consequence I found. It uses the full Hilbert-space price theorem. The plane supplied by project 11 alone would require a further argument. The proof below is a research derivation, with the coordinate and scalar inequalities checked separately.
+**Update.** [Two cuts of the 3×3 grid](../tulsyan/README.md) improves the unrestricted 3×3 exponent below from $6\sqrt2$ to $4+4\sqrt2$. The result for growing grids with few summands below addresses a separate question.
+
+The original argument uses the full Hilbert-space price theorem. The plane supplied by project 11 alone would require a further argument. The proof below is a research derivation, with the coordinate and scalar inequalities checked separately.
 
 Take a $g\times g$ grid and $Q=\binom g2^2$. Put two independent crossing wires of dimension $D$ on each rectangle, one along each diagonal. Every wire has its own two output indices, even when several ends meet at the same cell. Put $\lambda=\log_2 D$. Write the resulting tensor as a sum of $J$ tensors. Each summand may choose **one** of two networks.
 
