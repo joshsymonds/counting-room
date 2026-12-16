@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Run inside the Counting Room dev shell. All generated files stay in B.
+set -euo pipefail
+if (( $# > 2 )) || [[ $# == 2 && $1 != full ]]; then
+  echo "usage: $0 [adapter|full [path/to/math/lean]]" >&2
+  exit 2
+fi
+rank_src=
+if (( $# == 2 )); then rank_src=$(cd "$2" && pwd -P); fi
+cd "$(dirname "$0")"
+bridge=$PWD
+cd ../../..
+export O="$PWD/.reference/openai/math/lean"
+M="$PWD/.reference/alpoge/Arithmetic/project-11"
+export GIT_CONFIG_GLOBAL=/dev/null LEAN_NUM_THREADS=1
+mode=${1:-full}
+case "$mode" in
+  adapter|full) ;;
+  *) echo "usage: $0 [adapter|full]" >&2; exit 2 ;;
+esac
+[[ $(git -C "$O" rev-parse HEAD) == d8a83e95f2784780115951f4e26343f0de305676 ]]
+[[ $(git -C "$M/.lake/packages/mathlib" rev-parse HEAD) == d13f23b723b8a846827a245b89c10fc7d3f11612 ]]
+lean --version | grep '4\.34\.1'
+if [[ -z ${BRIDGE_BUILD:-} ]]; then
+  B=$(mktemp -d)
+  trap 'rm -rf "$B"' EXIT
+else
+  mkdir -p "$BRIDGE_BUILD"
+  B=$(cd "$BRIDGE_BUILD" && pwd -P)
+fi
+export B
+echo "Private build in $B"
+# Read the already prepared Lake paths directly to avoid writes to the reference tree.
+export LEAN_PATH="$B:$(printf '%s:' "$M"/.lake/packages/*/.lake/build/lib/lean)$M/.lake/build/lib/lean"
+cd "$bridge"
+python3 -B ../audit.py
+
+prepare() {
+  local dir=$1 url=$2 sha=$3 patch=$4
+  if [[ ! -f "$B/$dir.tar.gz" ]]; then
+    curl -fsSL --retry 3 "$url" -o "$B/$dir.tar.gz"
+  fi
+  echo "$sha  $B/$dir.tar.gz" | sha256sum -c -
+  if [[ ! -d "$B/$dir" ]]; then
+    mkdir "$B/$dir"
+    tar -xzf "$B/$dir.tar.gz" --strip-components=1 -C "$B/$dir"
+    (cd "$B/$dir" && git apply "$O/patches/$patch-lean4341.patch")
+  fi
+  (cd "$B/$dir" && git apply --check --reverse "$O/patches/$patch-lean4341.patch")
+}
+
+roots=(SpectralFlatLaw TriangleWidth CrossingWireClass SpectralPlacementPrices.ShortenPrice)
+if [[ $mode == full ]]; then
+  prepare fixed https://codeload.github.com/harfe/fixed-point-theorems-lean4/tar.gz/770940ddf9878cf61952ed53d910b92bca841838 \
+    d6fcf7f2bdc45aad5607a0898360fb6ac5eff53f3c30c1330fc9acd616008f60 fixed-point-theorems
+  prepare lem https://codeload.github.com/ZIB-IOL/lemmata/tar.gz/a2dd430f283febd755a6ee6932d0b0fdabfb330c \
+    2f55e7773509ef1b96a681f63d883fbe736593a16ded97c845d7b83e2a62a976 lemmata
+  roots+=(EveryField)
+fi
+python3 -B build.py "${roots[@]}"
+
+compile() {
+  local m=$1
+  echo "Checking $m"
+  lean -j1 -DwarningAsError=true -o "$B/$m.olean" "$m.lean" | tee "$B/$m.log"
+  if [[ $m == Grid ]]; then
+    for decl in prices square linear exponent nine; do
+      grep -Fxq "'CountingRoom.Tulsyan.Bridge.$decl' depends on axioms: [propext, Classical.choice, Quot.sound]" "$B/$m.log"
+    done
+  fi
+  if grep "depends on axioms" "$B/$m.log" | grep -vF '[propext, Classical.choice, Quot.sound]'; then
+    echo "Unexpected axioms in $m" >&2
+    exit 1
+  fi
+}
+(cd .. && for m in Prices Model Plane Polygon Theorem; do compile "$m"; done)
+for m in ShadowWidth Flat Values Wires Adapter Checks; do compile "$m"; done
+if [[ $mode == full ]]; then
+  compile Grid
+  compile Consumer
+  if [[ -n "$rank_src" ]]; then ./check-rank "$rank_src"; fi
+fi

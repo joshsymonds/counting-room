@@ -1,14 +1,14 @@
 # Two cuts of the 3×3 grid
 
-[Vaibhav Tulsyan, Conjecture 4.15](https://hexagonmath.org/pdf/2611.00149v1#page=12) asks for $S=\sum_t 2^{c_t}\ge N^9$ over every field and for **every** alphabet size. Theorem 4.11 gives $N^8$. Assume the [Euclidean price theorem, Theorem 1.1](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf) (EP). Put $L=\log_2 N$ and $A=4+4\sqrt2$.
+[Vaibhav Tulsyan, Conjecture 4.15](https://hexagonmath.org/pdf/2611.00149v1#page=12) asks for $S=\sum_t 2^{c_t}\ge N^9$ over every field and for **every** alphabet size. Theorem 4.11 gives $N^8$. The [Lean bridge](bridge/README.md) uses the formal proof of the [Euclidean price theorem, Theorem 1.1](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf) (EP). Put $L=\log_2 N$ and $A=4+4\sqrt2$.
 
-**Proposed lower bounds.** For every field, exact decomposition and $N\ge 2$, take the largest applicable bound below. Each row bounds $\log_2 S$ from below.
+**Lower bounds.** For every field, exact decomposition and $N\ge 2$, take the largest applicable bound below. Each row bounds $\log_2 S$ from below.
 
 | Bound | Evidence |
 |---|---|
 | $8L$ | Tulsyan's Theorem 4.11 |
-| $AL-\sqrt{2AL-1}$ | Square placement, checked in Lean assuming EP |
-| $9.32552L-9.39226$ | Large polygon, checked in Lean assuming EP |
+| $AL-\sqrt{2AL-1}$ | Square placement, checked in Lean through the bridge |
+| $9.32552L-9.39226$ | Large polygon, checked in Lean through the bridge |
 | $9.32616L-9.4120445$ | Original PR polygon, integer check in Python and [Lean](Grid33TwoCuts.lean) |
 | $8.79L-3.44$ | Small polygon, integer check in Python |
 
@@ -102,7 +102,7 @@ Twice the range of any projection is bounded by the total variation along the to
 
 [Grid33TwoCuts.lean](Grid33TwoCuts.lean) uses the exact cuts and tensor of Tulsyan's `Grid33.rankSum_ge`. Group an arbitrary list of summands by the cheaper cut for each term. The two resulting ranks sum to at most the original sum of minima. A basis for each column space gives a rank factorization. Each product in that factorization is a relaxed network with all bond dimensions one. Reversing the order of both axes identifies Tulsyan's singleton 2 with singleton 0 here. Lean checks the wire bijection, the two cuts and equality of the target tensors under this relabeling.
 
-This gives the square bound and the large-alphabet ninth power bound for Tulsyan's rank sum, conditional on the same price interface. The implication from the rank sum to network cost uses the incident bond bound. The direct argument in §1 also proves the network bound without an appeal to matrix rank.
+[RankBounds.lean](bridge/RankBounds.lean) supplies the prices and proves the square, linear, asymptotic and large-alphabet ninth-power bounds for this sum of minimum ranks over any field. The last theorem also includes alphabet sizes zero and one. The implication from the rank sum to network cost uses the incident bond bound. The direct argument in §1 also proves the network bound without an appeal to matrix rank.
 
 ## Reproduce
 
@@ -113,12 +113,13 @@ nix develop --command ./research/tulsyan/check
 python3 -B research/tulsyan/audit.py
 ```
 
-The first command runs the Python audit and five Lean modules. The second command also works on its own. It generates edges by enumerating unordered pairs of cells, counts the four types and encloses all distances with integer square roots. The Lean model uses rectangles and diagonals instead.
+The first command runs the Python audit and five Lean modules with the price interface as a parameter. The second command also works on its own. It generates edges by enumerating unordered pairs of cells, counts the four types and encloses all distances with integer square roots. The Lean model uses rectangles and diagonals instead.
 
-To check the additional rank theorem against [Tulsyan's repository](https://github.com/xennygrimmato/math/tree/2eaec2cca5ba6b9456c8713db59f165b78cc72cc), pass the path to its Lean project. This builds the upstream grid module and uses the local proof files.
+To include the proof of the price interface, prepare the [pinned dependencies](bridge/README.md#reproduction) and run the first command below. The second command also checks the rank bounds against [Tulsyan's repository](https://github.com/xennygrimmato/math/tree/2eaec2cca5ba6b9456c8713db59f165b78cc72cc). Supply its Lean directory as the last argument.
 
 ~~~sh
-nix develop --command ./research/tulsyan/check /path/to/math/lean
+nix develop --command check-bridge full
+nix develop --command check-bridge full /path/to/math/lean
 ~~~
 
 | File | What is checked |
@@ -129,5 +130,7 @@ nix develop --command ./research/tulsyan/check /path/to/math/lean
 | [Polygon.lean](Polygon.lean) | The large tour, every spoke and wire, rational estimates and the linear bound |
 | [Theorem.lean](Theorem.lean) | Optimization, uniform exponent threshold and the finite $N^9$ result |
 | [Grid33TwoCuts.lean](Grid33TwoCuts.lean) | Optional upstream rank theorem and original integer certificate |
+| [Grid.lean](bridge/Grid.lean) | Instantiation with OpenAI's spectral plane and the four network bounds |
+| [RankBounds.lean](bridge/RankBounds.lean) | The same four bounds on Tulsyan's sum of minimum ranks |
 
-The main theorems take an explicit `EP Wire A K` argument. The only reported axioms are `propext`, `Classical.choice` and `Quot.sound`. The [audit](Audit.md) explains what remains external.
+The exported bounds in both bridge modules require no `EP` argument. The only reported axioms are `propext`, `Classical.choice` and `Quot.sound`. See the [audit](Audit.md) for model assumptions and remaining paper arguments.

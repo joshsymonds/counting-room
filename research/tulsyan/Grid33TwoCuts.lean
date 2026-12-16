@@ -2,8 +2,8 @@ import EthFollowup.Barriers.DecorrelatedGrid33
 import Theorem
 
 /-! Two-cut bounds in the notation of Grid33.rankSum_ge.
-The lower bounds assume an explicit Euclidean price interface. Its derivation
-from the price theorem and the matching asymptotic upper bound are on paper. -/
+The lower bounds here take an explicit Euclidean price interface. See
+bridge/RankBounds.lean for its instantiation. The upper bound is on paper. -/
 namespace Grid33.TwoCuts
 open Lossy
 

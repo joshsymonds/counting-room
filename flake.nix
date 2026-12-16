@@ -36,22 +36,6 @@
         text = ''
           check=research/tulsyan/bridge/check
           root=$(git rev-parse --show-toplevel)
-          # While the bridge is under development it may live in a separate worktree.
-          if [[ ! -x "$root/$check" ]]; then
-            matches=()
-            while IFS= read -r -d "" field; do
-              if [[ $field == "worktree "* && -x "''${field#worktree }/$check" ]]; then
-                matches+=("''${field#worktree }")
-              fi
-            done < <(git worktree list --porcelain -z)
-            if (( ''${#matches[@]} != 1 )); then
-              echo "Expected $check here or in exactly one linked worktree. Run from the bridge checkout." >&2
-              exit 1
-            fi
-            root="''${matches[0]}"
-            echo "Using bridge worktree $root" >&2
-          fi
-
           oai="$root/.reference/openai/math"
           mathlib="$root/.reference/alpoge/Arithmetic/project-11/.lake/packages/mathlib"
           if [[ ! -d "$oai/lean" || ! -d "$mathlib" ]]; then

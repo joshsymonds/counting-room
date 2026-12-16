@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Called after Grid by check. Compile exactly the three pinned Tulsyan modules.
+set -euo pipefail
+: "${B:?run check full with the path to the upstream lean directory}"
+src="$1/EthFollowup/Barriers"
+rank=$(mktemp -d "$B/rank.XXXXXXXX")
+trap 'rm -rf "$rank"' EXIT
+mkdir -p "$rank/EthFollowup/Barriers"
+cp "$src"/Decorrelated{Rank,Grid32,Grid33}.lean "$rank/EthFollowup/Barriers/"
+export LEAN_PATH="$rank:$LEAN_PATH"
+(
+  cd "$rank"
+  # xennygrimmato/math 2eaec2cca5ba6b9456c8713db59f165b78cc72cc
+  sha256sum --check <<'HASHES'
+fdac663426e9b7bfd34f2701786db6736fb1643caa988b7addada49fed474403  EthFollowup/Barriers/DecorrelatedRank.lean
+10b77fabea7153c594d6806cd7bccfabde9ee11ef9e9c361773b39d4b2473a54  EthFollowup/Barriers/DecorrelatedGrid32.lean
+f04dd595ae6b8c2f9b541342e1fec647682968281dce9e33432b959c7d1dbf33  EthFollowup/Barriers/DecorrelatedGrid33.lean
+HASHES
+  for name in Rank Grid32 Grid33; do
+    m="EthFollowup/Barriers/Decorrelated$name"
+    lean -j1 -o "$m.olean" "$m.lean"
+  done
+)
+(cd .. && lean -j1 -DautoImplicit=false -DwarningAsError=true \
+  -o "$rank/Grid33TwoCuts.olean" Grid33TwoCuts.lean)
+lean -j1 -DautoImplicit=false -DwarningAsError=true RankBounds.lean | tee "$B/RankBounds.log"
+for decl in square linear exponent nine; do
+  grep -Fxq "'Grid33.TwoCuts.Checked.$decl' depends on axioms: [propext, Classical.choice, Quot.sound]" "$B/RankBounds.log"
+done
