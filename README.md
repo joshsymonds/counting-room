@@ -43,3 +43,25 @@ python3 -B -m unittest discover -s research/crossing
 python3 -B research/crossing/budget.py
 python3 -B research/tulsyan/audit.py
 ```
+
+### Cached OpenAI bridge checks
+
+The bridge is optional and currently lives in a separate worktree. The Nix command uses `research/tulsyan/bridge/check` in the current checkout first. If it is absent, the command can use a single linked Git worktree containing that checker and prints the selected path. A fresh clone needs the bridge sources before these commands will work.
+
+In the checkout containing the bridge, run the usual `./fetch` setup. If the OpenAI reference is missing, run these commands inside `nix develop`.
+
+```sh
+git clone --depth=1 --filter=blob:none --sparse \
+  --revision=d8a83e95f2784780115951f4e26343f0de305676 \
+  https://github.com/openai/math.git .reference/openai/math
+git -C .reference/openai/math sparse-checkout set lean
+```
+
+Run either check from the repository root. Inside `nix develop`, the equivalent commands are `check-bridge adapter` and `check-bridge full`.
+
+```sh
+nix run .#check-bridge -- adapter  # Check the translation assuming a spectral plane
+nix run .#check-bridge -- full     # Also compile the proof that the plane exists
+```
+
+The first full build can take hours. Both modes reuse upstream Lean modules under `$XDG_CACHE_HOME/counting-room` (default `~/.cache/counting-room`) and recheck local proofs on every run. The cache key includes Lean's version and the OpenAI and Mathlib revisions. Runs using the same directory take turns. For a clean build or locally edited upstream sources, set `BRIDGE_BUILD` to a fresh private directory.
