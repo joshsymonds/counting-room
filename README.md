@@ -22,6 +22,8 @@ The idea is to split the grid in two ways. Group all summands by their cheaper c
 
 For $N=2$, the conjecture asks for 512. The eighth-power bound gives 256. A separate [Lean proof of 388](research/tulsyan/binary388/README.md) works over every field without Euclidean prices. It bounds the charge in the full grid by tracking how much space the kernels of different slices have to share. Start with the [network definition](research/tulsyan/formal/Incident.lean) and [final theorem](research/tulsyan/binary388/Result.lean).
 
+A smaller [four-wire problem](research/tulsyan/four-wire/README.md) has an exact answer. Over the two-element field, if three wires carry bits and the fourth carries one of $\ell$ symbols, the placement in the note costs $\lceil40\ell/7\rceil$ products. The note gives a paper proof and a Python checker for the constructions.
+
 ## Research guide
 
 | Question | What you can check |
@@ -59,6 +61,7 @@ python3 -B -m unittest discover -s research/crossing
 python3 -B research/crossing/budget.py
 python3 -B research/tulsyan/audit.py
 python3 -B research/tulsyan/binary388/audit.py
+python3 -B research/tulsyan/four-wire/verify.py
 python3 -B research/sat/rings/ring_cover.py
 python3 -B research/tensor/weighted.py
 ```

@@ -27,6 +27,8 @@ The geometric estimate falls short at $N=2$. A [separate Lean proof](binary388/R
 
 The result applies to the network model defined here. The [rank translation in §5](#5-matching-the-upstream-statement) concerns the geometric argument.
 
+For a smaller example of how table placement affects the cost, see the [four-wire construction over the binary field](four-wire/README.md). It has a matching lower bound for every size of its fourth alphabet. Its scope is limited to those four wires.
+
 ## 1. Merge first
 
 Each of nine rectangles has two diagonal equality wires, each with its own pair of legs. Even at a shared cell every leg has its own label. The target $G$ is the product of those 18 equalities. A row term contracts three local tables against pairwise bonds of dimensions $d_{01},d_{02},d_{12}$. Its charge is $2^{c_t}=d_{01}d_{02}d_{12}$. Columns work the same way. See [Tulsyan's definitions, §1](https://github.com/xennygrimmato/math/blob/2eaec2cca5ba6b9456c8713db59f165b78cc72cc/research/engine2-decorrelated.md#1-the-finite-problem-exactly).
