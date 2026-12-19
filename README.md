@@ -18,6 +18,10 @@ The idea is to split the grid in two ways. Group all summands by their cheaper c
 * [Inspect the Lean proof](research/tulsyan/bridge/README.md). The full check constructs the Euclidean prices using OpenAI’s every-field spectral plane and proves the [rank bounds](research/tulsyan/bridge/RankBounds.lean) on Tulsyan’s original definitions.
 * [Review the limits](research/tulsyan/Audit.md). The matching upper bound is a paper argument for a relaxation. The sharp network exponent is still unknown. [Upstream PR #1](https://github.com/xennygrimmato/math/pull/1) contains a lightweight version.
 
+### The two-symbol case
+
+For $N=2$, the conjecture asks for 512. The eighth-power bound gives 256. A separate [Lean proof of 388](research/tulsyan/binary388/README.md) works over every field without Euclidean prices. It bounds the charge in the full grid by tracking how much space the kernels of different slices have to share. Start with the [network definition](research/tulsyan/formal/Incident.lean) and [final theorem](research/tulsyan/binary388/Result.lean).
+
 ## Research guide
 
 | Question | What you can check |
@@ -45,6 +49,8 @@ nix develop
 
 The shell pins Lean 4.34.1. The fetch script verifies the archives, extracts the corpus and prepares project 11's Mathlib cache. Allow several gigabytes for the first build. Run an individual check with `./research/ruler/check`, `./research/sat/check`, `./research/crossing/check` or `./research/tulsyan/check`.
 
+After `./fetch`, run the binary proof separately with `nix develop --command ./research/tulsyan/binary388/check`. It uses the pinned Mathlib packages and does not need the OpenAI checkout.
+
 For a quick check, these experiments use only Python’s standard library. The [inference replay](research/inference/continuations/README.md#reproduce-on-linux-x86-64) has its own CPU and model requirements.
 
 ```sh
@@ -52,6 +58,7 @@ python3 -B -m unittest discover -s research/sat
 python3 -B -m unittest discover -s research/crossing
 python3 -B research/crossing/budget.py
 python3 -B research/tulsyan/audit.py
+python3 -B research/tulsyan/binary388/audit.py
 python3 -B research/sat/rings/ring_cover.py
 python3 -B research/tensor/weighted.py
 ```

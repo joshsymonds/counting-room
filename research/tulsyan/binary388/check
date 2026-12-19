@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+root=$(cd ../../.. && pwd)
+project="$root/.reference/alpoge/Arithmetic/project-11"
+lean --version | grep -F 'version 4.34.1,'
+[[ $(git -C "$project/.lake/packages/mathlib" rev-parse HEAD) == d13f23b723b8a846827a245b89c10fc7d3f11612 ]]
+out=$(mktemp -d)
+trap 'rm -rf "$out"' EXIT
+export LEAN_NUM_THREADS=2
+export LEAN_PATH="$out:$(printf '%s:' "$project"/.lake/packages/*/.lake/build/lib/lean)$project/.lake/build/lib/lean"
+build_modules() {
+  for mod in "$@"; do
+    echo "Checking $mod"
+    lean -j2 -DwarningAsError=true -o "$out/$mod.olean" "$mod.lean" | tee "$out/$mod.log"
+  done
+}
+(cd .. && build_modules Prices Model)
+(cd ../formal && build_modules Flag Budget Grid Units Slices Profiles Expansion Symmetry Generic \
+  Arithmetic Stars Theorems Equality Bound Incident)
+build_modules Scan Score Sums Shared Pairs Gains Result Consumer
+expected='[propext, Classical.choice, Quot.sound]'
+grep -Fxq "'BinaryGrid.Six.checked' does not depend on any axioms" "$out/Consumer.log"
+for thm in Six.score Six.budget Six.slices388 bundled388 grid388 Triangle.minimum388 \
+    Triangle.incident388 Triangle.charge388; do
+  grep -Fxq "'BinaryGrid.$thm' depends on axioms: $expected" "$out/Consumer.log"
+done
+if grep -h 'depends on axioms:' "$out"/*.log | grep -vF "$expected"; then
+  echo 'Unexpected dependencies' >&2
+  exit 1
+fi
+du -h "$out"/{Scan,Score,Sums,Shared,Pairs,Gains,Result,Consumer}.olean
+build_modules Audit
+for thm in scalarLimit beforeStability; do
+  grep -Fxq "'BinaryGrid.Six.$thm' depends on axioms: [propext]" "$out/Audit.log"
+done
+python3 -B audit.py

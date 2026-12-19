@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Run from the pinned dev shell, after fetching project-11 Mathlib.
+set -euo pipefail
+cd "$(dirname "$0")"
+src=$PWD
+root=$(cd ../../.. && pwd)
+M="$root/.reference/alpoge/Arithmetic/project-11"
+lean --version | grep -F 'version 4.34.1,'
+[[ $(git -C "$M/.lake/packages/mathlib" rev-parse HEAD) == d13f23b723b8a846827a245b89c10fc7d3f11612 ]]
+B=$(mktemp -d)
+trap 'rm -rf "$B"' EXIT
+export LEAN_NUM_THREADS=2
+export LEAN_PATH="$B:$(printf '%s:' "$M"/.lake/packages/*/.lake/build/lib/lean)$M/.lake/build/lib/lean"
+compile() {
+  echo "Checking $1"
+  lean -j2 -DwarningAsError=true -o "$B/$1.olean" "$1.lean" | tee "$B/$1.log"
+}
+(cd .. && compile Prices && compile Model)
+for module in Flag Budget Grid Units Slices Profiles Expansion Symmetry Generic Arithmetic Stars Theorems Equality Bound Incident; do
+  compile "$module"
+done
+cat > "$B/Consumer.lean" <<'LEAN'
+import Incident
+open BinaryGrid
+#check @grid373
+#check @Triangle.incident373
+#check @Triangle.charge373
+#print axioms grid342
+#print axioms grid370
+#print axioms grid372
+#print axioms grid373
+#print axioms Triangle.incident373
+#print axioms Triangle.charge373
+LEAN
+(cd "$B" && compile Consumer)
+expected='[propext, Classical.choice, Quot.sound]'
+for decl in grid342 grid370 grid372 grid373 Triangle.incident373 Triangle.charge373; do
+  grep -Fxq "'BinaryGrid.$decl' depends on axioms: $expected" "$B/Consumer.log"
+done
+if grep -h 'depends on axioms:' "$B"/*.log | grep -vF "$expected"; then
+  echo 'Unexpected dependencies' >&2
+  exit 1
+fi
+python3 -B "$src/audit.py"

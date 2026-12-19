@@ -18,6 +18,15 @@ The asymptotic lower exponent is $4+4\sqrt2\approx9.657$, with no restriction on
 
 See the [proof audit](Audit.md), [why the method falls short at two symbols](Audit.md#the-binary-alphabet), and [the upstream PR](https://github.com/xennygrimmato/math/pull/1). All logarithms below are base two.
 
+## Binary grid
+
+The geometric estimate falls short at $N=2$. A [separate Lean proof](binary388/README.md) gives $S\ge388$ for the binary network over every field. The conjecture asks for $2^9=512$. This proof does not use a spectral plane.
+
+1. The [first stage](formal/README.md) bundles the equality wires into four blocks, derives constraints on the kernels of matrix slices and proves 373.
+2. The [second stage](binary388/Result.lean) accounts for several overlaps together and reaches 388. See the [consumer](binary388/Consumer.lean) for an application and the axiom checks.
+
+The result applies to the network model defined here. The [rank translation in §5](#5-matching-the-upstream-statement) concerns the geometric argument.
+
 ## 1. Merge first
 
 Each of nine rectangles has two diagonal equality wires, each with its own pair of legs. Even at a shared cell every leg has its own label. The target $G$ is the product of those 18 equalities. A row term contracts three local tables against pairwise bonds of dimensions $d_{01},d_{02},d_{12}$. Its charge is $2^{c_t}=d_{01}d_{02}d_{12}$. Columns work the same way. See [Tulsyan's definitions, §1](https://github.com/xennygrimmato/math/blob/2eaec2cca5ba6b9456c8713db59f165b78cc72cc/research/engine2-decorrelated.md#1-the-finite-problem-exactly).
